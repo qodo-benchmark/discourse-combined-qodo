@@ -111,7 +111,7 @@ export default class ModalDiffModal extends Component {
     if (isAiCreditLimitError(result)) {
       this.loading = false;
       popupAiCreditLimitError(result);
-      this.cleanup();
+      this.cleanupAndClose();
       return;
     }
 
@@ -150,6 +150,7 @@ export default class ModalDiffModal extends Component {
       this.progressChannel = result.progress_channel;
     } catch (e) {
       if (isAiCreditLimitError(e)) {
+        this.cleanupAndClose();
         popupAiCreditLimitError(e);
       } else {
         popupAjaxError(e);
@@ -183,6 +184,7 @@ export default class ModalDiffModal extends Component {
 
   @action
   cleanupAndClose() {
+    this.cleanup();
     this.#resetState();
     this.loading = false;
     this.args.closeModal();
@@ -230,7 +232,7 @@ export default class ModalDiffModal extends Component {
                 />
               {{else}}
                 <div class="composer-ai-helper-modal__old-value">
-                  {{~this.escapedSelectedText~}}
+                  {{{this.args.model.selectedText}}}
                 </div>
                 <div class="composer-ai-helper-modal__new-value">
                   <CookText
