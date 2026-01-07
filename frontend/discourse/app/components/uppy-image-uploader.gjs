@@ -8,7 +8,6 @@ import { service } from "@ember/service";
 import { htmlSafe } from "@ember/template";
 import { isEmpty } from "@ember/utils";
 import { modifier } from "ember-modifier";
-import $ from "jquery";
 import DButton from "discourse/components/d-button";
 import PickFilesButton from "discourse/components/pick-files-button";
 import concatClass from "discourse/helpers/concat-class";
@@ -53,19 +52,13 @@ export default class UppyImageUploader extends Component {
 
   applyLightbox = modifier(() =>
     lightbox(
-      document.querySelector(`#${this.args.id}.image-uploader`),
-      this.siteSettings
+      document.querySelector(`#${this.args.id}.image-uploader`)
     )
   );
 
   willDestroy() {
     super.willDestroy(...arguments);
-
-    if (this.siteSettings.experimental_lightbox) {
-      window.pswp?.close();
-    } else {
-      $.magnificPopup?.instance.close();
-    }
+    window.pswp?.close();
   }
 
   get disabled() {
@@ -147,7 +140,6 @@ export default class UppyImageUploader extends Component {
 
   @action
   toggleLightbox() {
-    // Only allow lightbox for images, not videos
     if (this.isVideoFile) {
       return;
     }
@@ -158,12 +150,8 @@ export default class UppyImageUploader extends Component {
       return;
     }
 
-    if (this.siteSettings.experimental_lightbox) {
-      lightbox(lightboxImage, this.siteSettings);
-      lightboxImage.click();
-    } else {
-      $(lightboxImage).magnificPopup("open");
-    }
+    lightbox(lightboxImage);
+    lightboxImage.click();
   }
 
   @action
@@ -175,6 +163,16 @@ export default class UppyImageUploader extends Component {
         input.click();
       }
     }
+  }
+
+  @action
+  handleImageSettingsSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    const altText = formData.get('altText');
+    const imageTitle = formData.get('imageTitle');
+    // Process form data
+    console.log('Alt text:', altText, 'Title:', imageTitle);
   }
 
   <template>
@@ -309,6 +307,18 @@ export default class UppyImageUploader extends Component {
             class="btn-danger btn-small"
           />
         </div>
+
+        <form {{on "submit" this.handleImageSettingsSubmit}} class="image-settings-form">
+          <div class="form-group">
+            <label for="altText">Alt Text:</label>
+            <input type="text" id="altText" name="altText" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="imageTitle">Image Title:</label>
+            <input type="text" id="imageTitle" name="imageTitle" class="form-control" />
+          </div>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
       {{/if}}
     </div>
   </template>
