@@ -572,6 +572,7 @@ export default class TopicTimelineScrollArea extends Component {
         @contentText={{i18n "user_tips.topic_timeline.content"}}
         @placement="left"
         @triggerSelector=".timeline-scrollarea-wrapper"
+        @portalOutletSelector=".timeline-scrollarea"
         @priority={{900}}
       />
 
